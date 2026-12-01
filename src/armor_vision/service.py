@@ -391,7 +391,7 @@ def _handler(service: LiveService) -> type[BaseHTTPRequestHandler]:
             data = self.rfile.read(length)
             try:
                 record = json.loads(data.decode("utf-8"), parse_constant=lambda name: (_ for _ in ()).throw(ValueError(name)))
-            except (ValueError, UnicodeDecodeError):
+            except (ValueError, UnicodeDecodeError, RecursionError):   # RecursionError: thousands of brackets inside each other
                 service.refuse()
                 return self._json(400, {"error": "not JSON"})
             status, payload = service.apply_context(record) if route == "/context" else service.ingest(record)

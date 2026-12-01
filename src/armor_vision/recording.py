@@ -95,10 +95,15 @@ class ClipPlanner:
     settings: RecordingSettings = field(default_factory=RecordingSettings)
     _open: dict[str, _Open] = field(default_factory=dict)
     _counter: int = 0
+    _full: list[tuple[str, _Open]] = field(default_factory=list)
 
     def trigger(self, camera_id: str, label: str, timestamp: float) -> None:
         """An event at `timestamp` on this camera: opens a clip, or keeps the open one going (the label of the first trigger stays)."""
         current = self._open.get(camera_id)
+        if current is not None and timestamp >= current.first - self.settings.pre_seconds + self.settings.max_clip_seconds and timestamp > current.last:
+            # the open clip cannot reach this event: it is complete, and the event opens the next one
+            self._full.append((camera_id, current))
+            current = None
         if current is None:
             self._open[camera_id] = _Open(label, timestamp, timestamp)
         else:
@@ -109,20 +114,25 @@ class ClipPlanner:
         """The clips that are complete at `now`: `post_seconds` have passed since the last trigger, or the clip reached its maximum length.
         Those still waiting for footage that has not been written yet stay open."""
         clips: list[Clip] = []
-        for camera_id in sorted(self._open):
-            item = self._open[camera_id]
+        waiting: list[tuple[str, _Open]] = []
+        for camera_id, item in [*self._full, *sorted(self._open.items())]:
             start = item.first - self.settings.pre_seconds
             end = min(item.last + self.settings.post_seconds, start + self.settings.max_clip_seconds)
-            if now < end:
+            if self._open.get(camera_id) is item:
+                if now < end:
+                    continue
+                del self._open[camera_id]
+            elif now < end:
+                waiting.append((camera_id, item))
                 continue
-            del self._open[camera_id]
             self._counter += 1
             clips.append(Clip(f"clip-{self._counter:06d}", camera_id, item.label, start, end, item.triggers, select_segments(segments_of(camera_id), start, end)))
+        self._full = waiting
         return clips
 
     @property
     def open_cameras(self) -> list[str]:
-        return sorted(self._open)
+        return sorted(set(self._open) | {camera_id for camera_id, _ in self._full})
 
 
 def parse_retention(raw: Any) -> tuple[dict[str, float] | None, list[str]]:

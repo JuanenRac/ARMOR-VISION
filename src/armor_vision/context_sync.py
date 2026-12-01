@@ -110,7 +110,7 @@ def fetch_context(settings: SyncSettings, opener: urllib.request.OpenerDirector 
         raise SyncError(f"the server answered {status} to the context request")
     try:
         context = json.loads(body.decode("utf-8"), parse_constant=lambda name: (_ for _ in ()).throw(ValueError(name)))
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise SyncError("the context of the server is not JSON") from None
     if not isinstance(context, dict) or not isinstance(context.get("cameras", []), list):
         raise SyncError("the context of the server has no list of cameras")
@@ -128,7 +128,7 @@ def push_context(settings: SyncSettings, context: dict[str, Any], opener: urllib
         raise SyncError(f"the service answered {status} to the context")
     try:
         answer = json.loads(body.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise SyncError("the answer of the service is not JSON") from None
     return answer if isinstance(answer, dict) else {}
 
