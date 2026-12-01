@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.0] - Hostile input refused cleanly, steadier video stream, next clip after a full one
+
 - **A request with a number of hundreds of digits or with thousands of nested brackets is refused** (400 from the service, a normal error from the file reader and the context sync) instead of ending the thread or the loop with an unhandled error.
 - **A noisy video stream no longer stalls:** the error output of ffmpeg is read all along, so a camera with many decoding errors cannot fill the pipe and stop the pictures; the reading threads also end when the caller stops early.
 - **An event that arrives after the open clip reached its maximum length opens the next clip** instead of being counted in a clip that does not contain it.
