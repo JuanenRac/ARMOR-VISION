@@ -125,7 +125,7 @@ class FileSource:
                 continue
             try:
                 record = json.loads(line, parse_constant=self._no_constants)
-            except ValueError as exc:
+            except (ValueError, RecursionError) as exc:
                 raise SourceError(f"line {number}: not JSON ({exc})") from exc
             observation = self._observation(record, number)
             if observation.timestamp < last.get(observation.camera_id, -math.inf):
@@ -136,6 +136,13 @@ class FileSource:
 
     @staticmethod
     def _observation(record: object, number: int) -> Observation:
+        try:
+            return FileSource._read_observation(record, number)
+        except OverflowError:   # a whole number of hundreds of digits is valid JSON and does not fit in a float
+            raise SourceError(f"line {number}: a number is too large") from None
+
+    @staticmethod
+    def _read_observation(record: object, number: int) -> Observation:
         where = f"line {number}"
         if not isinstance(record, dict) or set(record) - {"camera_id", "timestamp", "detections"}:
             raise SourceError(f"{where}: must be an object with camera_id, timestamp and detections only")

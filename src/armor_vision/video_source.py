@@ -94,20 +94,41 @@ def read_frames(source: str, width: int = 320, height: int = 180, fps: float = 5
     pictures: queue.Queue = queue.Queue(maxsize=8)
     stop = threading.Event()
 
+    def hand_over(item: bytes | None) -> None:
+        while not stop.is_set():   # a reader that stopped taking pictures must not hold this thread for ever
+            try:
+                pictures.put(item, timeout=0.1)
+                return
+            except queue.Full:
+                continue
+
     def pump() -> None:
         assert process.stdout is not None
         try:
             while not stop.is_set():
                 data = process.stdout.read(size)
                 if len(data) < size:
-                    pictures.put(None)
-                    return
-                pictures.put(data)
+                    break
+                hand_over(data)
         except (OSError, ValueError):
-            pictures.put(None)
+            pass
+        hand_over(None)
+
+    said = bytearray()   # the first words of ffmpeg, for the message of a stream that gave nothing
+
+    def drain() -> None:
+        # read all along: a stream with many decoding errors would fill the pipe and ffmpeg would stop writing pictures
+        assert process.stderr is not None
+        try:
+            while chunk := process.stderr.read(4096):
+                said.extend(chunk[: 400 - len(said)])
+        except (OSError, ValueError):
+            return
 
     reader = threading.Thread(target=pump, daemon=True)
     reader.start()
+    errors = threading.Thread(target=drain, daemon=True)
+    errors.start()
     count = 0
     try:
         while max_frames is None or count < max_frames:
@@ -125,7 +146,8 @@ def read_frames(source: str, width: int = 320, height: int = 180, fps: float = 5
             except subprocess.TimeoutExpired:
                 status = 0
             if status != 0:
-                detail = (process.stderr.read(400) if process.stderr else b"").decode("utf-8", "replace").strip()
+                errors.join(3)
+                detail = bytes(said).decode("utf-8", "replace").strip()
                 raise VideoSourceError(f"the stream gave no picture ({detail or 'status ' + str(status)})")
     finally:
         stop.set()
@@ -135,6 +157,9 @@ def read_frames(source: str, width: int = 320, height: int = 180, fps: float = 5
                 process.wait(5)
             except subprocess.TimeoutExpired:
                 process.kill()
-        for stream in (process.stdout, process.stderr):
-            if stream:
+                process.wait()
+        reader.join(1)
+        errors.join(1)
+        for thread, stream in ((reader, process.stdout), (errors, process.stderr)):
+            if stream and not thread.is_alive():   # closing a stream another thread is still reading would wait for it
                 stream.close()

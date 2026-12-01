@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A request with a number of hundreds of digits or with thousands of nested brackets is refused** (400 from the service, a normal error from the file reader and the context sync) instead of ending the thread or the loop with an unhandled error.
+- **A noisy video stream no longer stalls:** the error output of ffmpeg is read all along, so a camera with many decoding errors cannot fill the pipe and stop the pictures; the reading threads also end when the caller stops early.
+- **An event that arrives after the open clip reached its maximum length opens the next clip** instead of being counted in a clip that does not contain it.
 - **The shared tools read the output of processes as UTF-8:** `tools/status_lights.py`, `tools/sync_manifests.py` and `tools/universal_readme_check.py` are the current copies; on Windows a character outside the code page no longer breaks a check.
 
 ## [0.1.9] - Token files with a byte-order mark, cut answers handled and an audit log that survives a cut line
