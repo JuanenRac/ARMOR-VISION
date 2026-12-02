@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Tests for the reading of pictures when the program or the reader misbehaves:** a reader slower than the stream, a stream that ends without a picture with and without a word from ffmpeg, one that closes its output and stays alive, one that never gives a picture, a picture cut in the middle and wrong arguments; the module entry point and the check of the loopback address.
+
 ## [0.2.0] - Hostile input refused cleanly, steadier video stream, next clip after a full one
 
 - **A request with a number of hundreds of digits or with thousands of nested brackets is refused** (400 from the service, a normal error from the file reader and the context sync) instead of ending the thread or the loop with an unhandled error.
