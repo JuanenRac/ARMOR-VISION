@@ -410,6 +410,8 @@ def _handler(service: LiveService) -> type[BaseHTTPRequestHandler]:
 class _Server(ThreadingHTTPServer):
     """One thread per request, at most `max_connections` at the same time: the next one is told to come back (503) instead of starting yet another thread."""
     daemon_threads = True
+    # The connections that wait to be taken: the default of 5 refused a burst of clients (seen on Windows) before the service could answer them.
+    request_queue_size = 128
 
     def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], max_connections: int) -> None:
         super().__init__(address, handler)
