@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A burst of clients is no longer refused:** the local service keeps up to 128 connections waiting to be taken instead of 5; the limit of requests at once does not change.
+
 - **Tests for the reading of pictures when the program or the reader misbehaves:** a reader slower than the stream, a stream that ends without a picture with and without a word from ffmpeg, one that closes its output and stays alive, one that never gives a picture, a picture cut in the middle and wrong arguments; the module entry point and the check of the loopback address.
 
 ## [0.2.0] - Hostile input refused cleanly, steadier video stream, next clip after a full one
