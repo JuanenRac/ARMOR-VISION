@@ -253,8 +253,34 @@ class ScheduleTests(unittest.TestCase):
         local, _ = parse_schedule({"cameras": {"cam": [{"name": "all", "from": "00:00", "to": "00:00"}]}})
         self.assertEqual(local.effective(camera, time.time()).name, "all")
 
+    def test_a_time_zone_follows_the_clock_changes(self):
+        schedule, errors = parse_schedule({"time_zone": "Europe/Madrid", "cameras": {"cam": [{"name": "night", "from": "22:00", "to": "06:00"}]}})
+        self.assertEqual(errors, [])
+        camera = self.cam()
+        # 22:30 on the wall in Madrid is 21:30 UTC in winter and 20:30 UTC in summer; both are inside the night, and an hour before is outside in both
+        for month, utc_hour in ((1, 21), (7, 20)):
+            self.assertEqual(schedule.effective(camera, self.at(2026, month, 14, utc_hour, 30)).name, "night")
+            self.assertIsNone(schedule.effective(camera, self.at(2026, month, 14, utc_hour - 1, 30)).name)
+
+    def test_a_schedule_without_a_zone_warns_on_a_machine_in_utc(self):
+        from unittest import mock
+
+        from armor_vision import schedule as module
+        windows = {"cameras": {"cam": [{"name": "n", "from": "22:00", "to": "06:00"}]}}
+        with mock.patch.object(module, "_machine_is_in_utc", return_value=True), self.assertLogs(module.LOG, "WARNING") as logs:
+            self.assertIsNotNone(parse_schedule(windows)[0])
+        self.assertIn("time_zone", logs.output[0])
+        for extra, utc in (({"time_zone": "Europe/Madrid"}, True), ({"utc_offset_minutes": 60}, True), ({}, False)):
+            with mock.patch.object(module, "_machine_is_in_utc", return_value=utc), self.assertNoLogs(module.LOG, "WARNING"):
+                self.assertIsNotNone(parse_schedule({**windows, **extra})[0])
+
     def test_mistakes_are_told(self):
         window = {"name": "n", "from": "22:00", "to": "06:00"}
+        for raw, text in (({"time_zone": "Mars/Olympus"}, "time_zone"), ({"time_zone": ""}, "time_zone"), ({"time_zone": 60}, "time_zone"),
+                          ({"time_zone": "../etc/passwd"}, "time_zone"), ({"time_zone": "Europe/Madrid", "utc_offset_minutes": 60}, "not both")):
+            schedule, errors = parse_schedule(raw)
+            self.assertIsNone(schedule, raw)
+            self.assertTrue(any(text in e for e in errors), (text, errors))
         for raw, text in (([], "object"), ({"x": 1}, "unknown"), ({"utc_offset_minutes": 9999}, "utc_offset"), ({"cameras": []}, "cameras"), ({"cameras": {"ghost": [window]}}, "not in"),
                           ({"cameras": {"cam": {}}}, "list"), ({"cameras": {"cam": [{**window, "from": "25:00"}]}}, "from"), ({"cameras": {"cam": [{**window, "days": ["xyz"]}]}}, "days"),
                           ({"cameras": {"cam": [{**window, "motion_threshold": 0}]}}, "motion_threshold"), ({"cameras": {"cam": [{**window, "motion_min_cells": 0}]}}, "motion_min_cells"),

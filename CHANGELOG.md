@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
+- **Camera schedules in a named time zone:** `"time_zone": "Europe/Madrid"` makes the windows follow the summer and winter clock changes (a fixed `utc_offset_minutes` ran an hour off for half the year). A schedule with neither, parsed on a machine in UTC (as a container is), logs a warning. On Windows the `tzdata` package is now installed with the module.
+
 - **A burst of clients is no longer refused:** the local service keeps up to 128 connections waiting to be taken instead of 5; the limit of requests at once does not change.
 
 - **Tests for the reading of pictures when the program or the reader misbehaves:** a reader slower than the stream, a stream that ends without a picture with and without a word from ffmpeg, one that closes its output and stays alive, one that never gives a picture, a picture cut in the middle and wrong arguments; the module entry point and the check of the loopback address.

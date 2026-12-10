@@ -4,15 +4,19 @@ A camera that sees a tree move in the wind by day needs another mask at night, a
 sensitive movement check than one with people. A schedule is a list of windows per camera: from-to (local time, a window may cross
 midnight), optional weekdays, optional arming mode, and what it changes - extra masks, the grey difference that counts as movement
 and the changed cells needed to run the detector. The first window that matches wins; with none the camera keeps its own values.
-Times are read from the timestamp of the frame in the local time of the machine, or in a fixed offset when the schedule gives one.
+Times are read from the timestamp of the frame in the time zone the schedule names ("time_zone": "Europe/Madrid"), which follows the clock changes of summer and winter. Without
+it they are read in a fixed offset when the schedule gives one ("utc_offset_minutes", which does not follow them), or in the local time of the machine, which inside a container is
+UTC unless the container is told otherwise: parsing such a schedule on a machine in UTC logs a warning.
 """
 from __future__ import annotations
 
+import logging
 import re
 import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .config import CameraConfig
 from .geometry import rect_polygon, valid_polygon
@@ -20,6 +24,7 @@ from .geometry import rect_polygon, valid_polygon
 CLOCK = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 WINDOW_FIELDS = {"name", "from", "to", "days", "mode", "masks", "motion_threshold", "motion_min_cells"}
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+LOG = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -58,6 +63,7 @@ class Effective:
 class Schedule:
     windows: dict[str, tuple[Window, ...]]
     utc_offset_minutes: int | None = None     # None: the local time of the machine
+    zone: tzinfo | None = None                # an IANA time zone: it wins over both, and follows the clock changes
 
     def effective(self, camera: CameraConfig, timestamp: float, mode: str | None = None) -> Effective:
         minute, weekday = self._clock(timestamp)
@@ -69,6 +75,9 @@ class Schedule:
         return Effective(None, camera.masks, camera.motion_threshold, camera.motion_min_cells)
 
     def _clock(self, timestamp: float) -> tuple[int, int]:
+        if self.zone is not None:
+            zoned = datetime.fromtimestamp(timestamp, self.zone)
+            return zoned.hour * 60 + zoned.minute, zoned.weekday()
         if self.utc_offset_minutes is None:
             local = time.localtime(timestamp)
             return local.tm_hour * 60 + local.tm_min, local.tm_wday
@@ -76,18 +85,33 @@ class Schedule:
         return moment.hour * 60 + moment.minute, moment.weekday()
 
 
+def _machine_is_in_utc() -> bool:
+    return time.timezone == 0 and time.daylight == 0
+
+
 def parse_schedule(raw: Any, known_cameras: set[str] | None = None) -> tuple[Schedule | None, list[str]]:
-    """`{"utc_offset_minutes": 60, "cameras": {"garage": [{"name": "night", "from": "22:00", "to": "06:00", "motion_threshold": 18}, ...]}}`."""
+    """`{"time_zone": "Europe/Madrid", "cameras": {"garage": [{"name": "night", "from": "22:00", "to": "06:00", "motion_threshold": 18}, ...]}}`."""
     errors: list[str] = []
     if not isinstance(raw, dict):
         return None, ["the schedule must be an object"]
-    unknown = sorted(set(raw) - {"utc_offset_minutes", "cameras"})
+    unknown = sorted(set(raw) - {"time_zone", "utc_offset_minutes", "cameras"})
     if unknown:
         errors.append(f"unknown field(s): {', '.join(unknown)}")
     offset = raw.get("utc_offset_minutes")
     if offset is not None and (isinstance(offset, bool) or not isinstance(offset, int) or not -720 <= offset <= 840):
         errors.append("utc_offset_minutes must be a whole number of minutes from -720 to 840 (or left out for the local time)")
         offset = None
+    zone = None
+    name = raw.get("time_zone")
+    if name is not None:
+        if offset is not None:
+            errors.append("give time_zone or utc_offset_minutes, not both")
+        try:
+            zone = ZoneInfo(name) if isinstance(name, str) and name else None
+        except (ZoneInfoNotFoundError, ValueError, OSError):
+            zone = None
+        if zone is None:
+            errors.append('time_zone is the name of a time zone this machine knows, such as "Europe/Madrid"')
     cameras = raw.get("cameras", {})
     if not isinstance(cameras, dict):
         return None, errors + ["cameras must be an object keyed by camera id"]
@@ -107,7 +131,9 @@ def parse_schedule(raw: Any, known_cameras: set[str] | None = None) -> tuple[Sch
         result[str(camera_id)] = tuple(windows)
     if errors:
         return None, errors
-    return Schedule(result, offset), []
+    if zone is None and offset is None and any(result.values()) and _machine_is_in_utc():
+        LOG.warning('the schedule has no "time_zone" and this machine is in UTC (as a container is unless told otherwise): its hours are read in UTC')
+    return Schedule(result, offset, zone), []
 
 
 def _window(entry: Any, where: str, errors: list[str]) -> Window | None:
