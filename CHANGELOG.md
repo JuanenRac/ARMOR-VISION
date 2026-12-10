@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README is made again from its shared source, with the current number of tests.
 - The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
 - **Camera schedules in a named time zone:** `"time_zone": "Europe/Madrid"` makes the windows follow the summer and winter clock changes (a fixed `utc_offset_minutes` ran an hour off for half the year). A schedule with neither, parsed on a machine in UTC (as a container is), logs a warning. On Windows the `tzdata` package is now installed with the module.
 
