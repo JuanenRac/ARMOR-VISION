@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "armor-vision"
-version = "0.2.0"
+version = "0.2.1"
 description = "Camera zones, masks and detection rules for A.R.M.O.R."
 requires-python = ">=3.11"
 # Windows has no time zone database of its own: the schedule's "time_zone" reads it from this package.
