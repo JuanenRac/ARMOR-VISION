@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Three things the rules of a zone cannot say: how fast something moves, what was left behind and where a camera on a mount should look.
 
 * Speed in a zone: four points of the picture whose place on the ground is known (metres) give a homography; the feet of a track are

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The opening of a TensorRT engine tried on a computer: the packages of the Jetson (tensorrt, pycuda) are replaced by stand-ins, so every way the opening can fail is reached without a Jetson.
 Nothing here runs a model: the inference itself needs the board and stays out of reach of these tests."""
 import os

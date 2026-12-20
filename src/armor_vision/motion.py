@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """A cheap motion detector that decides WHERE the expensive detector looks.
 
 Frames are 8-bit grey images (width x height bytes, row by row). The decision

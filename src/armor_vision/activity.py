@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """From detections to activity events and a heat map, behind a switch that is off by default.
 
 Events (`armor.vision.activity/v1`): `zone_enter`, `zone_exit`, `dwell`

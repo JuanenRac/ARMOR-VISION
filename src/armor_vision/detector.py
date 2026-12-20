@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The detector is the expensive part, so it sits behind a small interface.
 
 A scripted detector serves tests and simulation, `onnx` runs a model on the CPU and `tensorrt`

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The live service under light load and with clients that misbehave: settings for the new limits, a client that goes quiet is dropped, the number of requests at once is bounded, the counters
 stay exact when many threads write them, the drawing of a map that has not changed is reused (and the memory of that is bounded), and a map being drawn does not stop observations coming in."""
 import socket

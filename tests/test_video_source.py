@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The video source: what it accepts, the command it builds and the frames it cuts, with a stand-in program for ffmpeg (the run against a real stream is the video bench of the CI)."""
 import sys
 import tempfile

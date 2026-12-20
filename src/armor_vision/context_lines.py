@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The counting lines of each camera, as the server hands them out in the context of the observation service.
 
 The server keeps up to sixteen lines per camera (drawn in Studio) and lists them under `cameras[].lines` of its

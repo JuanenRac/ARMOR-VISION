@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """A heat map of where things were: counts per cell of a grid laid over the scene.
 
 Privacy: the map holds ONLY aggregated positions (a count per cell). No picture,

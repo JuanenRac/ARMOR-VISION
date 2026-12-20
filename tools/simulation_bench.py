@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =============================================================================
 # ARMOR-VISION - tools/simulation_bench.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Runs the command line of the service end to end against its simulated camera scenes, as a person would, and checks what comes out.

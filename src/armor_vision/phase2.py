@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Second phase of the vision service: search by meaning, licence plates and faces. Everything here is OFF until the owner turns it on.
 
 These three features read personal data (a plate identifies a vehicle and its keeper, a face identifies a person), so each has its own switch, all off by default, and

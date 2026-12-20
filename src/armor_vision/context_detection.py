@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The detection zones of each camera, as the server hands them out in the context of the observation service.
 
 The server keeps up to sixteen detection zones per camera (drawn in Studio) and one profile per arming mode (which zones are watched, how sensitive, whether to tell). It lists them under

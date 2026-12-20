@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The live service: the activity engine in memory, detections in by POST /ingest, the heat map out by GET /heatmap. The command that replays a file keeps answering as before
 (tests/test_heatmap_service.py); here the service must give the same map for the same detections, stay inside its limits and refuse what it does not understand."""
 import base64

@@ -1,5 +1,5 @@
 # ARMOR-VISION - tests/test_cuts_and_damaged_files.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """Cut answers and an audit log whose last line was cut."""
 from __future__ import annotations
 

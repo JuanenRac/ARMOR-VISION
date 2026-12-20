@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The edges of the client that carries the context to the live service: a certificate file that cannot be used, an answer of the service that is not what it should be, and what the loop says
 when rounds fail and recover. No network: the opener is a stand-in and the rounds are scripted."""
 import threading

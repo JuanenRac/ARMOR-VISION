@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The edges of the zone and rule code: shapes that look like zones and are not, frames of the wrong size, the masks cache, and the command line reading a file."""
 import contextlib
 import io

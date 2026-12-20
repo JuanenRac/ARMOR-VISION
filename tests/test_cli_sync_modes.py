@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The command that hands the context of the server to a running service, in the ways the loopback tests of the happy path do not reach: one round that fails, and the loop that is
 stopped by the person. The rounds themselves are replaced by functions, so nothing is connected to."""
 import contextlib

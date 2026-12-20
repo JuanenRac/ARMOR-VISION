@@ -4,7 +4,7 @@
 The floor is a number per measure (lines, branches), just under what the tests reach; raising it is a change of that file. Needs the `coverage` package
 (pip install coverage). Run from the root of the repository:  python tools/coverage_check.py
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The heat map as a route a server mounts: `heatmap-route` answers one query as a JSON line and the rest of the command line behaves as it always did."""
 import base64
 import copy

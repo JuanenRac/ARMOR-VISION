@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The edges of the motion core: a frame that is not the size it says, the mask of ignore rectangles (what is read, what is left out) and a mask of the wrong size."""
 import unittest
 
