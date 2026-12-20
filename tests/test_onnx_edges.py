@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The edges of the optional ONNX detector: a model that cannot be opened, a runtime that is not installed, the tensor made from a grey frame and the two shapes of the model output."""
 import sys
 import types

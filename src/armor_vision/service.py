@@ -1,6 +1,6 @@
 """A live service that keeps the activity engine in memory and serves the heat map: `python -m armor_vision serve ...`.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The detections come in as they happen (`POST /ingest`, one observation per request, from a camera pipeline or from a simulator) and are fed to the same `ActivityEngine` the command
 line uses; `GET /heatmap?camera=&format=&scale=` answers from that memory instead of replaying a file for every request. Nothing but positions is kept (see `heatmap.py`): no picture,

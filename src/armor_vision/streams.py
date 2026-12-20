@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Two streams from one camera: a small one to analyse and the main one to record.
 
 Cameras give a main stream (full resolution, for the recording) and a sub stream (low resolution, cheap to analyse). Reading the

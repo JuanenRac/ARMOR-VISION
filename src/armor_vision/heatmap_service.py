@@ -1,6 +1,6 @@
 """The heat map as a route that a server mounts: `python -m armor_vision heatmap-route ...` answers one `GET /heatmap` query and prints the answer as one JSON line.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The server that mounts it owns the network, the sign-in and the switch; this module owns the picture. It builds an engine from the activity configuration and a file of recorded
 detections (see `FileSource`), calls `heatmap_route` with the query and wraps the answer:

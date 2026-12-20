@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The edges of the command line that the happy paths do not reach: the files that cannot be read by the commands of the heat map and of the live service, a route that cannot answer
 at all, and the live service started and stopped (the real server is replaced by one that returns at once, so no port is opened)."""
 import contextlib

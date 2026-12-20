@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The ONNX detector as a YOLOX-nano model is read: the raw output of the export is placed on its grid, the detector file is off unless it says so, and the model is opened only on request."""
 import contextlib
 import io

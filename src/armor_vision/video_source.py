@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Grey frames from a video stream or file, read through ffmpeg.
 
 A camera (or a recorded clip served as one) is read by `ffmpeg`, which scales every picture to a small grey frame and writes the bytes on its standard output; this module cuts

@@ -1,6 +1,6 @@
 """The delivery of activity events to the server (ARMOR-SERVER): `POST /api/v1/ai/activity-events`, one event at a time, with the bearer token of the observation service.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 It is OFF unless the service settings carry a `delivery` object (the default is null: nothing leaves the machine). The token is read from the file the settings name or from
 `ARMOR_VISION_DELIVERY_TOKEN`, never from the settings file itself. The address must be https, or http on the loopback address (a token is never sent in clear over a network).

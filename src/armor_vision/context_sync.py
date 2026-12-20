@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The client that carries the context of the server to the live service.
 
 The server (ARMOR-SERVER) keeps the counting lines of each camera and lists them under `cameras[].lines` of `GET /api/v1/ai/context`; the live service takes them with `POST /context`.

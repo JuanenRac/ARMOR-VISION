@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The client that carries the context of the server to the live service, run against a stand-in server and a real live service on this machine (no network outside it)."""
 import contextlib
 import copy

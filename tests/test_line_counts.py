@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The count of crossings per counting line: kept in the engine, listed per camera and line, handed out by GET /counts of the live service, with nothing but numbers in it."""
 import copy
 import http.client

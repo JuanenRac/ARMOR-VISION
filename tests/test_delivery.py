@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The delivery of activity events to the server: off by default, a token that is never in the settings, https (or this machine) only, a bounded queue, and a flag `notify:false` that
 travels with the event untouched. The post is replaced by a double: nothing here touches a network."""
 import copy

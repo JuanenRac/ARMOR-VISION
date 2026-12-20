@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The detection zones and mode profiles each camera gets from the context of the server: read per camera, filtered by mode, applied to the engine, taken by the live service."""
 import copy
 import unittest

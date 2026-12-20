@@ -1,5 +1,5 @@
 """The picture of the help of `sync-context` in the documentation shows what the command prints now: when the options change, the picture must be made again.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import html
 import os
 import re

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Replay recorded detections through the zone rules, to tune zones and inertia offline.
 
 The activity pipeline already reads a file of recorded detections; this runs the same file

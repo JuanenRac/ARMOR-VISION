@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The reading of pictures from a program when the program or the reader misbehaves: a reader slower than the stream, a stream that ends without a picture (with and without a word from
 ffmpeg), a stream that closes its output and stays alive, and one that never gives a picture. The program is a stand-in written in Python; no camera and no ffmpeg are needed."""
 import sys

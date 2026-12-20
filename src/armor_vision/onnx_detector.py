@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """A detector that runs an ONNX model on the CPU, behind the same interface as the others.
 
 It is the first detector that can be checked on a bench machine without the Jetson. It is off

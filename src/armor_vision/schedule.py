@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Different motion masks and sensitivity by hour of the day, and profiles for day, night and away.
 
 A camera that sees a tree move in the wind by day needs another mask at night, and a house with nobody in it can afford a more

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The delivery of activity events under abuse: addresses that pretend to be this machine, tokens that try to add a header, a server that redirects, an event that cannot be written as
 JSON, a queue that is hammered, and settings of every wrong kind (a fixed seed, never a network beyond the loopback address of this machine)."""
 import copy

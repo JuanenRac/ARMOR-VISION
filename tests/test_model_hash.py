@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The optional hash of a model file: nothing changes without it; with it a file that differs is refused before any library opens it."""
 import hashlib
 import sys

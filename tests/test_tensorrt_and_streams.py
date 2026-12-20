@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The TensorRT detector with a simulated engine, the two streams of a camera and the clips with their retention."""
 import sys
 import tempfile

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The movement model is the one of ARMOR-COMMON, and the grid, masks and regions of the vision pipeline keep working on top of it."""
 import os
 import unittest

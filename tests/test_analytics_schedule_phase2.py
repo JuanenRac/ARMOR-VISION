@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Speed in a zone, abandoned objects, the PTZ follower, the vectors of an event, the schedule by hour and the second phase (all off by default)."""
 import hmac
 import json

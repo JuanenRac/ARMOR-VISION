@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """A detector for the Jetson Orin NX behind the same interface as the others: a TensorRT engine.
 
 The engine sits behind a small `Engine` interface (`infer(frame, size) -> rows`), so everything around it - the settings, the

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Which recorded segments make up a clip (with the seconds before and after the event) and which clips may be erased.
 
 The recording of `streams.py` is a row of segment files named by their start time. An event does not start a recording: it picks, from

@@ -1,6 +1,6 @@
 """The one movement model of the observation services: pixels, the change of the whole picture taken away, a grid to say where, regions as rectangles.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 THIS FILE IS KEPT IN ARMOR-COMMON AND COPIED, BYTE FOR BYTE, INTO ARMOR-SERVER-AI AND ARMOR-VISION (`src/<package>/motion_core.py`). Change it here and run
 `python tools/sync_motion_core.py sync`; `check` (run by the tests of the three repositories) fails when a copy differs.

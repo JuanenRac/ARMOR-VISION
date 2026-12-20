@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Decides which tracked objects count as an alert or a detection.
 
 An object counts in a zone when its feet are inside, its label is accepted,
