@@ -1,6 +1,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The TensorRT detector with a simulated engine, the two streams of a camera and the clips with their retention."""
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -149,6 +150,35 @@ class StreamPairTests(unittest.TestCase):
         recorder.stop()
         self.assertFalse(recorder.running)
         self.assertIsNone(streams.SegmentRecorder(pair, str(folder), command=["x"]).stop())
+
+    def test_a_recording_that_ignores_the_polite_stop_is_killed(self):
+        class Stubborn:
+            returncode = -9
+            killed = False
+            waits = 0
+
+            def poll(self):
+                return None
+
+            def terminate(self):
+                pass
+
+            def kill(self):
+                self.killed = True
+
+            def wait(self, timeout=None):
+                self.waits += 1
+                if timeout is not None:
+                    raise subprocess.TimeoutExpired("record", timeout)
+
+        pair, _ = streams.parse_stream_pair(self.raw)
+        recorder = streams.SegmentRecorder(pair, tempfile.mkdtemp(), command=["x"])
+        child = Stubborn()
+        recorder._process = child
+        self.assertEqual(recorder.stop(timeout=0.01), -9)
+        self.assertTrue(child.killed)
+        self.assertEqual(child.waits, 2)
+        self.assertFalse(recorder.running)
 
     def test_a_program_that_cannot_start_is_a_source_error(self):
         pair, _ = streams.parse_stream_pair(self.raw)

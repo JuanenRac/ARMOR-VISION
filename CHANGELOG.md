@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Tests for branches that no test reached: a length that is not a number, a busy service whose client is already gone, a place given back when a request thread cannot start, the state of the engine of the service, and a recording that ignores the polite stop.
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.

@@ -6,6 +6,8 @@ import socket
 import threading
 import time
 import unittest
+from socketserver import ThreadingMixIn
+from unittest import mock
 
 import armor_vision.service as service_module
 from armor_vision.service import ServiceSettings, parse_service_settings
@@ -64,6 +66,46 @@ class MisbehavingClientTests(unittest.TestCase):
                 time.sleep(0.1)
                 status = running.call("GET", "/health")[0]
             self.assertEqual(status, 200, "the places were not given back")
+
+
+class RefusalTests(unittest.TestCase):
+    def test_a_length_that_is_not_a_number_is_a_missing_length(self):
+        with Running(ServiceSettings(port=0)) as running:
+            status, _, body = running.call("POST", "/ingest", None, {"Content-Length": "abc"})
+            self.assertEqual(status, 411)
+            self.assertIn(b"Content-Length is required", body)
+
+    def test_the_service_reports_whether_its_engine_exists(self):
+        with Running(ServiceSettings(port=0)) as running:
+            self.assertTrue(running.service.enabled)
+        with Running(ServiceSettings(port=0), enabled=False) as running:
+            self.assertFalse(running.service.enabled)
+
+    def test_a_busy_service_survives_a_client_that_is_already_gone_when_it_is_told_to_come_back(self):
+        class Gone:
+            closed = False
+
+            def sendall(self, data):
+                raise OSError("the client left")
+
+            def setblocking(self, flag):
+                raise OSError("the client left")
+
+        with Running(ServiceSettings(port=0, max_connections=1)) as running:
+            self.assertTrue(running.server._slots.acquire(blocking=False))   # the only place is taken
+            gone = Gone()
+            with mock.patch.object(running.server, "shutdown_request") as shutdown:
+                running.server.process_request(gone, ("127.0.0.1", 1))
+            shutdown.assert_called_once_with(gone)
+            running.server._slots.release()
+
+    def test_a_place_is_given_back_when_the_thread_for_a_request_cannot_be_started(self):
+        with Running(ServiceSettings(port=0, max_connections=1)) as running:
+            with mock.patch.object(ThreadingMixIn, "process_request", side_effect=RuntimeError("no thread")):
+                with self.assertRaises(RuntimeError):
+                    running.server.process_request(object(), ("127.0.0.1", 1))
+            self.assertTrue(running.server._slots.acquire(blocking=False), "the place was not given back")
+            running.server._slots.release()
 
 
 class LoadTests(unittest.TestCase):
