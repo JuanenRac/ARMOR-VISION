@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
 - Tests for branches that no test reached: a length that is not a number, a busy service whose client is already gone, a place given back when a request thread cannot start, the state of the engine of the service, and a recording that ignores the polite stop.
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 
