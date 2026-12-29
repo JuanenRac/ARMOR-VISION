@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "zone-simulation.png",
+      "alt": {
+        "en": "Zones and detection rules",
+        "es": "Zonas y reglas de detección",
+        "de": "Zonen und Erkennungsregeln",
+        "fr": "Zones et règles de détection",
+        "it": "Zone e regole di rilevamento",
+        "ja": "ゾーンと検出ルール",
+        "zh": "区域与检测规则",
+        "pt": "Zonas e regras de deteção"
+      },
+      "caption": {
+        "en": "The built-in scenario run through the zone rules, and a heat map configuration to start from.",
+        "es": "El escenario incluido pasado por las reglas de zonas, y una configuración de mapa de calor de partida.",
+        "de": "Das eingebaute Szenario durch die Zonenregeln, und eine Ausgangskonfiguration für die Heatmap.",
+        "fr": "Le scénario intégré passé par les règles de zones, et une configuration de carte de chaleur pour commencer.",
+        "it": "Lo scenario incluso passato per le regole delle zone, e una configurazione iniziale della mappa di calore.",
+        "ja": "組み込みシナリオをゾーンルールに通した結果と、ヒートマップ設定のひな形。",
+        "zh": "内置场景经过区域规则处理的结果，以及热力图的起始配置。",
+        "pt": "O cenário incluído passado pelas regras de zonas, e uma configuração inicial do mapa de calor."
+      }
+    }
+  ]
+}

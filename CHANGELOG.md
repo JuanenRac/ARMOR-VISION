@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - The test count in the READMEs matches the tests that run now.
 
 ## [0.2.2] - Retried clones and more tests of the engine edges
