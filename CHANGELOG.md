@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A camera that was quiet for more than an hour is no longer refused for ever:** a second observation that follows the refused one is believed (also after a clock that was far ahead), what was followed in that camera is forgotten and `/health` counts it in `clock_resets`.
+- **A new visitor after a gap is not taken for the last one:** old tracks are dropped before the new detections are matched, so the second intruder raises its own alert.
+- **The profiles by arming mode apply with the real server:** an armed house takes the profile of the `arming_mode` the server sends.
+
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - The test count in the READMEs matches the tests that run now.
 

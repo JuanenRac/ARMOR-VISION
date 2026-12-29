@@ -69,6 +69,8 @@ def parse_context_detection(context: Any) -> tuple[dict[str, CameraDetection], s
     if not isinstance(context, dict) or not isinstance(context.get("cameras", []), list):
         return {}, None, ["the context must be an object with a list of cameras"]
     mode = context.get("mode") if isinstance(context.get("mode"), str) else None
+    if mode != "disarmed" and context.get("arming_mode") in MODES:
+        mode = context["arming_mode"]   # the server says `armed` or `disarmed`; the profile of an armed house is chosen by its arming mode
     found: dict[str, CameraDetection] = {}
     problems: list[str] = []
     for index, camera in enumerate(context.get("cameras", [])):

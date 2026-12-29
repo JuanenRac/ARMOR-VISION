@@ -47,7 +47,8 @@ class Tracker:
 
     def update(self, timestamp: float, detections: list[Detection]) -> list[Track]:
         """Matches detections to tracks (best overlap first, same label only) and
-        returns the tracks seen in this update."""
+        returns the tracks seen in this update. Tracks not seen for too long are dropped first: after a gap, a new visitor is a new track."""
+        self._expire(timestamp)
         pairs = []
         for track in self._tracks.values():
             for index, detection in enumerate(detections):
