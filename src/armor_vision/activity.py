@@ -100,6 +100,14 @@ class ActivityEngine:
         self._camera_rules = rules
         return sorted(set(detection) - set(self._maps))
 
+    def forget_camera(self, camera_id: str, *, backwards: bool = False) -> None:
+        """Drops what is being followed in a camera whose time jumped. When it jumped back the heat map is started again too, as its slices are kept by time."""
+        self._trackers.pop(camera_id, None)
+        self._presence = {key: value for key, value in self._presence.items() if key[0] != camera_id}
+        self._last_foot = {key: value for key, value in self._last_foot.items() if key[0] != camera_id}
+        if backwards and camera_id in self._maps:
+            self._maps[camera_id] = Heatmap(self._activity.heatmap)
+
     def line_counts(self) -> dict[str, dict[str, dict[str, int]]]:
         """The crossings counted so far: camera -> line -> {"to_left", "to_right"}. Every line of every camera is listed, with zeros before anything crossed. Counts only: no track, no label, no picture."""
         out: dict[str, dict[str, dict[str, int]]] = {}
