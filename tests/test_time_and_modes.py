@@ -22,6 +22,24 @@ class CameraTimeTests(unittest.TestCase):
         with Running(ServiceSettings(port=0)) as running:
             self.assertEqual(self.statuses(running, [5_000_000_000, 100_000, 100_001, 100_002]), [200, 409, 200, 200])
 
+    def seen(self, running, sent):
+        """Each observation is (its time, the time of the service when it arrives)."""
+        codes = []
+        for stamp, arrived in sent:
+            running.service._clock = lambda at=arrived: at
+            codes.append(running.call("POST", "/ingest", record(stamp))[0])
+        return codes
+
+    def test_a_camera_that_only_speaks_every_two_minutes_comes_back_after_a_quiet_hour(self):
+        with Running(ServiceSettings(port=0)) as running:
+            self.assertEqual(self.seen(running, [(1000, 0), (4700, 3700), (4820, 3820), (8540, 7540)]), [200, 200, 200, 200])
+            self.assertEqual(running.service.health()["clock_resets"], 0)
+
+    def test_a_clock_that_jumped_is_believed_however_far_apart_the_next_one_comes(self):
+        with Running(ServiceSettings(port=0)) as running:
+            self.assertEqual(self.seen(running, [(5_000_000_000, 0), (100_000, 10), (100_120, 130), (100_240, 250)]), [200, 409, 200, 200])
+            self.assertEqual(running.service.health()["clock_resets"], 1)
+
     def test_one_stray_time_is_still_refused(self):
         with Running(ServiceSettings(port=0)) as running:
             self.assertEqual(self.statuses(running, [1000, 90_000, 1001, 90_001]), [200, 409, 200, 409])

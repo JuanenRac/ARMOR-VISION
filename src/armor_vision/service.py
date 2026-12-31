@@ -20,6 +20,7 @@ import math
 import os
 import re
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,7 +39,7 @@ SERVICE_SCHEMA = "armor.vision.service/v1"
 COUNTS_SCHEMA = "armor.vision.counts/v1"
 MAX_BODY_HARD = 1024 * 1024
 MAX_DETECTIONS_HARD = 256
-COHERENT_S = 60.0   # how close two observations refused for their time must be to be believed
+COHERENT_S = 60.0   # how far the time between two observations of a camera may be from the time the service saw between them, for both to be believed
 SERVICE_EXAMPLE: dict[str, Any] = {
     "host": "127.0.0.1",
     "port": 8765,
@@ -216,7 +217,9 @@ class LiveService:
         self._cache_lock = threading.Lock()
         self._engine: ActivityEngine | None = ActivityEngine(vision, activity) if activity.enabled else None
         self._last: dict[str, float] = {}
-        self._pending: dict[str, float] = {}   # the time of an observation refused for being too far from the last one of its camera
+        self._pending: dict[str, tuple[float, float]] = {}   # (time, arrival) of an observation refused for being too far from the last one of its camera
+        self._arrived: dict[str, float] = {}   # when the last accepted observation of each camera arrived, by the clock of the service
+        self._clock = time.monotonic
         self.clock_resets = 0
         self.accepted_posts = 0
         self.refused_posts = 0
@@ -248,11 +251,18 @@ class LiveService:
             limit = self.settings.max_forward_jump_s
             ahead = limit > 0 and last != -math.inf and observation.timestamp - last > limit
             far_behind = limit > 0 and last != -math.inf and last - observation.timestamp > limit
+            now = self._clock()
+
+            def as_long_as_seen(since: float, arrived: float) -> bool:
+                return observation.timestamp > since and abs((observation.timestamp - since) - (now - arrived)) <= COHERENT_S
+
+            if ahead and as_long_as_seen(last, self._arrived[observation.camera_id]):
+                ahead = False   # the camera was only quiet: the service saw the same time go by
             if ahead or far_behind:
-                # A camera that was off for a while, or whose clock was wrong: a second observation that follows the first one is believed, and what was being followed is forgotten.
+                # A camera whose clock jumped: a second observation that follows the refused one (soon after it, or as much later as the service saw go by) is believed, and what was being followed is forgotten.
                 pending = self._pending.get(observation.camera_id)
-                if pending is None or not 0 < observation.timestamp - pending <= COHERENT_S:
-                    self._pending[observation.camera_id] = observation.timestamp
+                if pending is None or not (0 < observation.timestamp - pending[0] <= COHERENT_S or as_long_as_seen(*pending)):
+                    self._pending[observation.camera_id] = (observation.timestamp, now)
                     return refuse(409, "time jumps too far ahead for this camera" if ahead else "time goes backwards for this camera")   # the last time is not moved
                 self._engine.forget_camera(observation.camera_id, backwards=far_behind)
                 self.clock_resets += 1
@@ -261,6 +271,7 @@ class LiveService:
             self._pending.pop(observation.camera_id, None)
             events = self._engine.process(observation.camera_id, observation.timestamp, list(observation.detections))
             self._last[observation.camera_id] = observation.timestamp
+            self._arrived[observation.camera_id] = now
         if self._deliverer is not None:
             self._deliverer.offer(events)   # never blocks and never raises: the server decides what is worth an alarm
         with self._count_lock:
