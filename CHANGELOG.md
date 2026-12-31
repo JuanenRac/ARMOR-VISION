@@ -9,6 +9,11 @@ All notable changes to this project are documented here.
 - **A camera that was quiet for more than an hour is no longer refused for ever:** a camera that was only quiet is taken at once, because the service saw the same time go by; after a clock that jumped (also one far ahead) a second observation that follows the refused one is believed, however often the camera speaks, what was followed in that camera is forgotten and `/health` counts it in `clock_resets`.
 - **A new visitor after a gap is not taken for the last one:** old tracks are dropped before the new detections are matched, so the second intruder raises its own alert.
 - **The profiles by arming mode apply with the real server:** an armed house takes the profile of the `arming_mode` the server sends.
+- **A stream cut in the middle is an error:** a camera that stops after some pictures, with ffmpeg failing, is no longer taken for a normal end.
+- **A crossing with the feet exactly on a counting line is counted.**
+- **A made-up scene is said as such:** with `simulate`, `/health` and `/counts` carry `"simulated": true` and every answer the header `X-Armor-Simulated`.
+- **The context of a large house fits:** the default `max_body_bytes` of the service is 262144, what the synchronisation may send.
+- **Erasing also removes the copies of an older vault** (`<vault>.legacy`), which held the same people.
 
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - The test count in the READMEs matches the tests that run now.

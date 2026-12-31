@@ -497,7 +497,7 @@ class Phase2:
             self._migrate(raw)
 
     def _migrate(self, old: bytes) -> None:
-        """A vault of the older scheme is sealed again with AES-GCM; the old bytes are first copied beside it (never over an existing copy) and stay there for the owner to remove."""
+        """A vault of the older scheme is sealed again with AES-GCM; the old bytes are first copied beside it (never over an existing copy) and stay there until the owner removes them or erases data (`_drop_legacy_copies`)."""
         assert self._vault is not None
         number = 0
         backup = self._vault.with_name(self._vault.name + ".legacy")
@@ -507,6 +507,19 @@ class Phase2:
         backup.write_bytes(old)
         self._save()
         self.audit.record(SERVICE, "vault-migrated", "all", "", "aes-gcm")
+
+    def _drop_legacy_copies(self) -> int:
+        """The copies `_migrate` left hold the same people under the same key: an erasure that kept them would erase nothing."""
+        if self._vault is None:
+            return 0
+        start = self._vault.name + ".legacy"
+        dropped = 0
+        for copy in list(self._vault.parent.iterdir()) if self._vault.parent.is_dir() else []:
+            if copy.name.startswith(start) and (copy.name == start or copy.name[len(start):].isdigit()) and copy.is_file():
+                copy.write_bytes(os.urandom(max(64, copy.stat().st_size)))
+                copy.unlink()
+                dropped += 1
+        return dropped
 
     # --- enabling with an explicit confirmation
     def enable(self, actor: Actor | None, feature: str, confirmed: bool) -> Phase2Settings:
@@ -670,6 +683,7 @@ class Phase2:
         self._sightings = [s for s in self._sightings if s[0] != plate]
         self._index = [e for e in self._index if not (e[1].get("subject") == subject or e[0] == subject)]
         self._save()
+        self._drop_legacy_copies()
         self.audit.record(actor, "erase", "subject", subject, str(sum(counts.values())))
         return counts
 
@@ -684,4 +698,5 @@ class Phase2:
         if self._vault is not None and self._vault.exists():
             self._vault.write_bytes(os.urandom(max(64, self._vault.stat().st_size)))   # overwritten before it is removed
             self._vault.unlink()
+        self._drop_legacy_copies()
         self.audit.record(actor, "erase-all", "all")
