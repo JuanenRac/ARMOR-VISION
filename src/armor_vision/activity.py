@@ -62,6 +62,7 @@ class ActivityEngine:
         self._trackers: dict[str, Tracker] = {}
         self._presence: dict[tuple[str, int, str], _Presence] = {}
         self._last_foot: dict[tuple[str, int], tuple[float, float]] = {}
+        self._off_line: dict[tuple[str, int, str], tuple[float, float]] = {}   # per line, the last position of a track that was not exactly on it
         self._maps = {camera_id: Heatmap(activity.heatmap) for camera_id in vision.cameras}
         self._camera_lines: dict[str, tuple[CountLine, ...]] = {}
         self._camera_zones: dict[str, tuple[Zone, ...]] = {}
@@ -214,17 +215,22 @@ class ActivityEngine:
         events: list[dict] = []
         for key in [k for k in self._last_foot if k[0] == camera_id and k[1] not in alive]:
             del self._last_foot[key]
+        for off_key in [k for k in self._off_line if k[0] == camera_id and k[1] not in alive]:
+            del self._off_line[off_key]
         lines = self._activity.events.lines + self._camera_lines.get(camera_id, ())
         for track in seen:
             foot = foot_point(track.box)
             previous = self._last_foot.get((camera_id, track.track_id))
             self._last_foot[(camera_id, track.track_id)] = foot
-            if previous is None:
-                continue
             for line in lines:
                 if line.labels and track.label not in line.labels:
                     continue
-                if segments_cross(previous, foot, line.a, line.b):
+                if _side(line, foot) == 0:
+                    continue   # on the line: the side it leaves by decides
+                off_key = (camera_id, track.track_id, line.line_id)
+                before = self._off_line.get(off_key, previous)
+                self._off_line[off_key] = foot
+                if before is not None and segments_cross(before, foot, line.a, line.b):
                     direction = "to_left" if _side(line, foot) > 0 else "to_right"
                     self._line_counts.setdefault((camera_id, line.line_id), {"to_left": 0, "to_right": 0})[direction] += 1
                     events.append(_event("line_cross", camera_id, timestamp, track, line_id=line.line_id, direction=direction))

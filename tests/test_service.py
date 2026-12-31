@@ -98,7 +98,7 @@ class SettingsTests(unittest.TestCase):
     def test_the_defaults_are_local_and_the_example_is_valid(self):
         settings, problems = parse_service_settings(None)
         self.assertEqual(problems, [])
-        self.assertEqual((settings.host, settings.allow_remote, settings.max_body_bytes, settings.max_detections), ("127.0.0.1", False, 65536, 64))
+        self.assertEqual((settings.host, settings.allow_remote, settings.max_body_bytes, settings.max_detections), ("127.0.0.1", False, 262144, 64))
         example, problems = parse_service_settings(copy.deepcopy(SERVICE_EXAMPLE))
         self.assertEqual(problems, [])
         self.assertIsNotNone(example)
@@ -145,7 +145,7 @@ class ServiceTests(unittest.TestCase):
                 (b"not json", 400), (b'{"camera_id":"cam-front","timestamp":NaN,"detections":[]}', 400), (json.dumps({"camera_id": "cam-front"}).encode(), 400),
                 (json.dumps({**record(1), "extra": 1}).encode(), 400), (json.dumps(record(1, camera="ghost")).encode(), 404),
                 (json.dumps({"camera_id": "cam-front", "timestamp": 1, "detections": [{"label": "person", "confidence": 0.9, "box": [0, 0, 1], "x": 1}]}).encode(), 400),
-                (json.dumps(record(1, count=65)).encode(), 400), (b"x" * 70000, 413),
+                (json.dumps(record(1, count=65)).encode(), 400), (b"x" * 270000, 413),
             ]
             for body, status in cases:
                 self.assertEqual(running.call("POST", "/ingest", body)[0], status, body[:40])

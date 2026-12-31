@@ -142,7 +142,7 @@ def read_frames(source: str, width: int = 320, height: int = 180, fps: float = 5
                 break
             count += 1
             yield Frame(width, height, data)
-        if count == 0:
+        if count == 0 or data is None:   # the stream ended by itself: an error is not a normal end, however many pictures came before
             try:
                 status = process.wait(3)
             except subprocess.TimeoutExpired:
@@ -150,7 +150,8 @@ def read_frames(source: str, width: int = 320, height: int = 180, fps: float = 5
             if status != 0:
                 errors.join(3)
                 detail = bytes(said).decode("utf-8", "replace").strip()
-                raise VideoSourceError(f"the stream gave no picture ({detail or 'status ' + str(status)})")
+                what = "gave no picture" if count == 0 else f"stopped delivering pictures after {count}"
+                raise VideoSourceError(f"the stream {what} ({detail or 'status ' + str(status)})")
     finally:
         stop.set()
         if process.poll() is None:

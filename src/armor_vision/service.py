@@ -44,7 +44,7 @@ SERVICE_EXAMPLE: dict[str, Any] = {
     "host": "127.0.0.1",
     "port": 8765,
     "allow_remote": False,
-    "max_body_bytes": 65536,
+    "max_body_bytes": 262144,
     "max_detections": 64,
     "max_query_bytes": 512,
     "request_timeout_s": 15,
@@ -76,7 +76,7 @@ class ServiceSettings:
     host: str = "127.0.0.1"
     port: int = 8765
     allow_remote: bool = False
-    max_body_bytes: int = 65536
+    max_body_bytes: int = 262144
     max_detections: int = 64
     max_query_bytes: int = 512
     request_timeout_s: int = 15
@@ -223,6 +223,7 @@ class LiveService:
         self.clock_resets = 0
         self.accepted_posts = 0
         self.refused_posts = 0
+        self.simulated = settings.simulate is not None and self._engine is not None
         if settings.simulate is not None and self._engine is not None:
             sim = settings.simulate
             self._engine.run(SyntheticSource(sim.camera_id, sim.seed, sim.objects, sim.duration, sim.fps))
@@ -301,7 +302,7 @@ class LiveService:
             engine = self._engine
             if engine is None:
                 return 404, {"error": "not found"}
-            return 200, {"schema": COUNTS_SCHEMA, "cameras": engine.line_counts()}
+            return 200, {"schema": COUNTS_SCHEMA, "cameras": engine.line_counts(), **({"simulated": True} if self.simulated else {})}
 
     def refuse(self) -> None:
         """One more request refused (counted under its own lock: the handlers run in many threads)."""
@@ -345,6 +346,7 @@ class LiveService:
             return {"schema": SERVICE_SCHEMA, "status": "ok", "activity": engine is not None, "cameras": [] if engine is None else engine.camera_ids,
                     "accepted": self.accepted_posts, "refused": self.refused_posts, "clock_resets": self.clock_resets,
                     "dropped_detections": 0 if engine is None else engine.dropped_detections,
+                    **({"simulated": True} if self.simulated else {}),
                     **({"delivery": self._deliverer.counters()} if self._deliverer is not None else {})}
 
 
@@ -365,6 +367,8 @@ def _handler(service: LiveService) -> type[BaseHTTPRequestHandler]:
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            if service.simulated:
+                self.send_header("X-Armor-Simulated", "true")   # the data of this answer includes the made-up scene
             self.end_headers()
             self.wfile.write(body)
 
