@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
-- **A camera that was quiet for more than an hour is no longer refused for ever:** a second observation that follows the refused one is believed (also after a clock that was far ahead), what was followed in that camera is forgotten and `/health` counts it in `clock_resets`.
+- **A camera that was quiet for more than an hour is no longer refused for ever:** a camera that was only quiet is taken at once, because the service saw the same time go by; after a clock that jumped (also one far ahead) a second observation that follows the refused one is believed, however often the camera speaks, what was followed in that camera is forgotten and `/health` counts it in `clock_resets`.
 - **A new visitor after a gap is not taken for the last one:** old tracks are dropped before the new detections are matched, so the second intruder raises its own alert.
 - **The profiles by arming mode apply with the real server:** an armed house takes the profile of the `arming_mode` the server sends.
 
