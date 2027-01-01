@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README states the tests that run now.
+
 ### Added
 
 - `/health` says `degraded` with its reasons, the age of the last observation of each camera, the age and mode of the context of the server and the settings the live service does not apply.
