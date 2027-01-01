@@ -77,7 +77,7 @@ class Pipeline:
             return []
         self.stats.detector_calls += 1
         detections = self._detector.detect(frame, regions(cells))
-        return self._track(camera_id, timestamp, detections)
+        return self._track(camera_id, timestamp, detections, masks)
 
     def process_detections(self, camera_id: str, timestamp: float, detections: list[Detection]) -> list[dict]:
         """Detections that already exist (from another service or a simulation)."""
@@ -86,13 +86,14 @@ class Pipeline:
         self.stats.frames += 1
         return self._track(camera_id, timestamp, detections)
 
-    def _track(self, camera_id: str, timestamp: float, detections: list[Detection]) -> list[dict]:
+    def _track(self, camera_id: str, timestamp: float, detections: list[Detection], masks: tuple | None = None) -> list[dict]:
         camera = self._config.cameras[camera_id]
+        masks = camera.masks if masks is None else masks   # the masks of the hour, when a schedule gave them
         kept = []
         for detection in detections:
             confidence = detection.confidence
             if (not valid_box(detection.box) or isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0.0 <= confidence <= 1.0
-                    or any(point_in_polygon(centre(detection.box), m) for m in camera.masks)):
+                    or any(point_in_polygon(centre(detection.box), m) for m in masks)):
                 self.stats.dropped_detections += 1
                 continue
             kept.append(detection)

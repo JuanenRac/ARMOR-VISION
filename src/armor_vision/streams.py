@@ -13,17 +13,20 @@ from __future__ import annotations
 
 import os
 import subprocess
-from collections.abc import Iterator, Sequence
+import threading
+import time
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from .motion import Frame
-from .video_source import MAX_FPS, MAX_HEIGHT, MAX_WIDTH, VideoSourceError, check_protocols, check_source, read_frames
+from .video_source import MAX_FPS, MAX_HEIGHT, MAX_WIDTH, VideoSourceError, check_protocols, check_source, hide_addresses, read_frames
 
 PAIR_FIELDS = {"analysis", "record", "width", "height", "fps", "segment_seconds", "transport", "ffmpeg_protocols"}
 MIN_SEGMENT_SECONDS, MAX_SEGMENT_SECONDS = 2, 3600
 SEGMENT_NAME = "%Y%m%d-%H%M%S.mkv"
+MAX_RESTART_WAIT_S = 60.0
 
 
 @dataclass(frozen=True)
@@ -97,28 +100,89 @@ def record_command(pair: StreamPair, out_dir: str, ffmpeg: str = "ffmpeg") -> li
 
 
 class SegmentRecorder:
-    """Runs the recording command as a child process: start, check, stop. It never writes anywhere but the folder it is given."""
+    """Runs the recording command as a child process: start, check, stop. It never writes anywhere but the folder it is given.
 
-    def __init__(self, pair: StreamPair, out_dir: str, ffmpeg: str = "ffmpeg", command: Sequence[str] | None = None) -> None:
+    The names of the files are times in UTC, which is what `recording.segment_from_name` reads. A recording that stops by itself is seen by `supervise`, which keeps what ffmpeg
+    said (without addresses) and starts it again, waiting longer after each failure in a row."""
+
+    def __init__(self, pair: StreamPair, out_dir: str, ffmpeg: str = "ffmpeg", command: Sequence[str] | None = None, clock: Callable[[], float] = time.monotonic) -> None:
         self._line = list(command) if command is not None else record_command(pair, out_dir, ffmpeg)
         self._folder = Path(out_dir)
         self._process: subprocess.Popen | None = None
+        self._clock = clock
+        self._said = bytearray()
+        self._reader: threading.Thread | None = None
+        self._wanted = False
+        self._failures = 0
+        self._retry_at = 0.0
+        self._began = 0.0
+        self.last_error = ""
+        self.restarts = 0
 
     @property
     def running(self) -> bool:
         return self._process is not None and self._process.poll() is None
 
     def start(self) -> None:
+        self._wanted = True
         if self.running:
             return
-        self._folder.mkdir(parents=True, exist_ok=True)
+        self._folder.mkdir(parents=True, exist_ok=True, mode=0o700)   # pictures of people: nobody else of the machine reads them
+        if os.name == "posix":
+            os.chmod(self._folder, 0o700)
+        said = self._said = bytearray()
         try:
-            self._process = subprocess.Popen(self._line, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ))  # noqa: S603
+            self._process = subprocess.Popen(self._line, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env={**os.environ, "TZ": "UTC0"})  # noqa: S603
         except OSError as error:
-            raise VideoSourceError(f"{self._line[0]} could not be started: {error}") from None
+            self.last_error = f"{self._line[0]} could not be started: {error}"
+            raise VideoSourceError(self.last_error) from None
+        self._began = self._clock()
+        stream = self._process.stderr
+
+        def drain() -> None:
+            # read all along, or a pipe that fills would stop ffmpeg; only the last words are kept
+            assert stream is not None
+            try:
+                while chunk := stream.read(512):
+                    said.extend(chunk)
+                    del said[:-400]
+            except (OSError, ValueError):
+                return
+            finally:
+                stream.close()
+
+        self._reader = threading.Thread(target=drain, daemon=True)
+        self._reader.start()
+
+    def supervise(self) -> bool:
+        """Call it now and then: True while the recording runs. One that ended by itself is noted in `last_error` and started again when its wait is over."""
+        if not self._wanted:
+            return False
+        now = self._clock()
+        if self.running:
+            if now - self._began > MAX_RESTART_WAIT_S:
+                self._failures = 0
+            return True
+        if self._process is not None:
+            if self._reader is not None:
+                self._reader.join(1)
+            said = hide_addresses(bytes(self._said).decode("utf-8", "replace").strip())
+            self.last_error = f"the recording stopped (status {self._process.returncode}){': ' + said if said else ''}"
+            self._process = None
+            self._failures += 1
+            self._retry_at = now + min(MAX_RESTART_WAIT_S, 2.0 ** (self._failures - 1))
+        if now >= self._retry_at:
+            try:
+                self.start()
+                self.restarts += 1
+            except VideoSourceError:
+                self._failures += 1
+                self._retry_at = now + min(MAX_RESTART_WAIT_S, 2.0 ** (self._failures - 1))
+        return self.running
 
     def stop(self, timeout: float = 5.0) -> int | None:
         """Ends the recording (a polite stop first, then a kill) and returns the exit status."""
+        self._wanted = False
         process = self._process
         if process is None:
             return None

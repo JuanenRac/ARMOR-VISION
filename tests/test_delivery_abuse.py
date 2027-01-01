@@ -152,7 +152,7 @@ class RedirectAbuseTest(unittest.TestCase):
         for status, ok in ((200, True), (204, True), (299, True), (301, False), (401, False), (403, False), (404, False), (429, False), (500, False), (503, False)):
             server, _ = serve(status)
             try:
-                deliverer = EventDeliverer(parse_delivery_settings({"url": f"http://127.0.0.1:{server.server_port}"})[0], TOKEN, start=False)
+                deliverer = EventDeliverer(parse_delivery_settings({"url": f"http://127.0.0.1:{server.server_port}", "retries": 0})[0], TOKEN, start=False)
                 deliverer.offer([{"type": "dwell"}])
                 deliverer.drain()
             finally:
@@ -173,6 +173,7 @@ class RedirectAbuseTest(unittest.TestCase):
 class QueueAbuseTest(unittest.TestCase):
     def deliverer(self, post, **changes):
         raw = copy.deepcopy(DELIVERY_EXAMPLE)
+        raw["retries"] = 0   # what is counted here is one attempt for each event
         raw.update(changes)
         return EventDeliverer(parse_delivery_settings(raw)[0], TOKEN, post, start=False)
 

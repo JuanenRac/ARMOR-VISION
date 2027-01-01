@@ -26,6 +26,16 @@ MAX_WIDTH, MAX_HEIGHT = 1920, 1080
 MAX_FPS = 30.0
 SCHEMES = ("rtsp", "rtsps")
 #: The list of protocols ffmpeg may open (`-protocol_whitelist`): words of letters and digits separated by commas. A value such as "file,rtsp,rtsps,tcp,udp,tls,rtp,crypto" keeps a playlist file from sending ffmpeg to other addresses.
+#: A name that carries a sign-in, as cameras write it in the path or the query ("user=..&password=..", "_password=..").
+_SECRET_NAME = re.compile(r"(?i)(?<![a-z])(user(name)?|usr|pass(word|wd)?|pwd|auth|token|secret|key|credential)s?=")
+_ADDRESS = re.compile(r"(?i)rtsps?://\S+")
+
+
+def hide_addresses(text: str) -> str:
+    """The same text with every rtsp address taken out: what ffmpeg says can carry the address, and with it whatever is inside."""
+    return _ADDRESS.sub("rtsp://...", text)
+
+
 _PROTOCOLS = re.compile(r"^[a-z0-9]{2,16}(,[a-z0-9]{2,16}){0,15}$")
 
 
@@ -42,14 +52,16 @@ class VideoSourceError(ValueError):
 
 def check_source(source: str) -> str:
     """The source as ffmpeg is given it: an rtsp(s) address without credentials, or the path of an existing file."""
-    if not isinstance(source, str) or not source or any(ord(c) < 33 or ord(c) == 127 for c in source):
-        raise VideoSourceError("the source is an address or a file name, with no spaces or control characters")
+    if not isinstance(source, str) or not source or any(ord(c) < 32 or ord(c) == 127 for c in source) or (" " in source and "://" in source):
+        raise VideoSourceError("the source is an address with no spaces, or a file name; no control characters")
     parsed = urlparse(source)
     if parsed.scheme.lower() in SCHEMES:
         if parsed.username or parsed.password or "@" in parsed.netloc:
             raise VideoSourceError("the address carries a user name or a password: keep the credentials in the proxy or the server that holds them")
         if not parsed.hostname:
             raise VideoSourceError("the address has no host")
+        if _SECRET_NAME.search(parsed.path + ";" + parsed.params + "?" + parsed.query):
+            raise VideoSourceError("the address carries a user name, a password or a key in its path or query: keep the credentials in the proxy or the server that holds them")
         return source
     if parsed.scheme and len(parsed.scheme) > 1:       # a one-letter scheme is a Windows drive
         raise VideoSourceError(f"only rtsp, rtsps and files are read, not {parsed.scheme}")
@@ -149,7 +161,7 @@ def read_frames(source: str, width: int = 320, height: int = 180, fps: float = 5
                 status = 0
             if status != 0:
                 errors.join(3)
-                detail = bytes(said).decode("utf-8", "replace").strip()
+                detail = hide_addresses(bytes(said).decode("utf-8", "replace").strip())
                 what = "gave no picture" if count == 0 else f"stopped delivering pictures after {count}"
                 raise VideoSourceError(f"the stream {what} ({detail or 'status ' + str(status)})")
     finally:

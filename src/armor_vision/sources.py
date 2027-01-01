@@ -5,7 +5,8 @@
 A source is anything with `observations()` that yields `Observation`s in time
 order. Two exist here, both without a camera: a synthetic scene (objects that
 move about, always the same for the same seed) and a file of recorded
-detections. A real camera or RTSP source is for the hardware and is not written.
+detections. Pictures of a camera are read by
+`video_source.py`; no program here turns them into observations yet.
 """
 from __future__ import annotations
 

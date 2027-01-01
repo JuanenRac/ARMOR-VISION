@@ -2,7 +2,7 @@
   "repo": "ARMOR-VISION",
   "ecosystem": "armor",
   "tagline": "Decides what a camera picture means: zones, masks, motion, a tracker and the rules that turn detections into events that only report.",
-  "description": "ARMOR-VISION takes the pictures or the detections of a camera, checks motion first, follows each object, applies the zones, masks and arming profiles and prints events that never authorise an action. ARMOR-SERVER-AI is the service that watches the cameras today; the real detector model for the Jetson Orin NX is not written yet.",
+  "description": "ARMOR-VISION takes the pictures or the detections of a camera, checks motion first, follows each object, applies the zones, masks and arming profiles and prints events that never authorise an action. ARMOR-SERVER-AI is the service that watches the cameras today; no detector model has been tried on a camera or on the Jetson Orin NX.",
   "columns": [
     "WHO USES IT",
     "THIS REPOSITORY",
@@ -50,8 +50,8 @@
       "level": "config",
       "title": "detector.py",
       "lines": [
-        "scripted detections only;",
-        "no real model yet"
+        "scripted, ONNX or TensorRT;",
+        "no model tried on hardware"
       ],
       "code": [
         "src/armor_vision/detector.py"

@@ -19,6 +19,45 @@
       "accent": "a",
       "rows": [
         {
+          "name": "context_*.py",
+          "desc": {
+            "en": "lines and zones from the server",
+            "es": "líneas y zonas del servidor",
+            "de": "Linien und Zonen vom Server",
+            "fr": "lignes et zones du serveur",
+            "it": "linee e zone dal server",
+            "ja": "サーバーの線とゾーン",
+            "zh": "服务器的线和区域",
+            "pt": "linhas e zonas do servidor"
+          }
+        },
+        {
+          "name": "video_source.py replay.py",
+          "desc": {
+            "en": "frames through ffmpeg, replays",
+            "es": "imágenes con ffmpeg, repeticiones",
+            "de": "Bilder über ffmpeg, Wiederholung",
+            "fr": "images par ffmpeg, relecture",
+            "it": "immagini con ffmpeg, riproduzione",
+            "ja": "ffmpeg で映像、再生",
+            "zh": "经 ffmpeg 取帧、回放",
+            "pt": "imagens por ffmpeg, repetição"
+          }
+        },
+        {
+          "name": "onnx_detector.py",
+          "desc": {
+            "en": "the ONNX detector",
+            "es": "el detector ONNX",
+            "de": "der ONNX-Detektor",
+            "fr": "le détecteur ONNX",
+            "it": "il rilevatore ONNX",
+            "ja": "ONNX 検出器",
+            "zh": "ONNX 检测器",
+            "pt": "o detetor ONNX"
+          }
+        },
+        {
           "name": "geometry.py",
           "desc": {
             "en": "polygons on normalised coordinates",

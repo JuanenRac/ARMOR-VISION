@@ -5,7 +5,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 It is OFF unless the service settings carry a `delivery` object (the default is null: nothing leaves the machine). The token is read from the file the settings name or from
 `ARMOR_VISION_DELIVERY_TOKEN`, never from the settings file itself. The address must be https, or http on the loopback address (a token is never sent in clear over a network).
 A delivery never holds up a detection: the events go to a bounded queue (the oldest is dropped when it is full and counted) and one daemon thread sends them. A refused or failed
-event is counted and, unless `retries` says otherwise (0 by default), not sent again: the server is the one that decides what is worth an alarm, this only tells it what the engine saw. Only the event the engine made is sent
+event is counted and, unless `retries` says otherwise (2 by default), not sent again: the server is the one that decides what is worth an alarm, this only tells it what the engine saw. Only the event the engine made is sent
 (no picture, no box). Whether the people the alarms go to are told is the `notify` flag of the event, set by the engine from the profile of the arming mode.
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ import hashlib
 import http.client
 import ipaddress
 import json
+import logging
 import os
 import queue
 import re
@@ -35,7 +36,7 @@ DELIVERY_EXAMPLE: dict[str, Any] = {
     "kinds": ["zone_enter", "dwell", "loiter"],
     "queue_max": 256,
     "timeout_s": 5,
-    "retries": 0,
+    "retries": 2,
     "retry_backoff_s": 1,
     "event_id": False,
 }
@@ -53,7 +54,7 @@ class DeliverySettings:
     kinds: tuple[str, ...] = ("zone_enter", "dwell", "loiter")
     queue_max: int = 256
     timeout_s: int = 5
-    retries: int = 0
+    retries: int = 2
     retry_backoff_s: int = 1
     #: Sends a stable `event_id` with every event (a hash of the event itself, so a retry carries the same one) that a server which knows the field uses to drop a repeat. Off by default: a server that does not know the field refuses the event.
     event_id: bool = False
@@ -155,6 +156,7 @@ def load_delivery_token(settings: DeliverySettings, environ: dict[str, str] | No
 
 
 Post = Callable[[str, bytes, str, int], int]
+LOG = logging.getLogger("armor_vision")
 
 
 def http_post(url: str, body: bytes, token: str, timeout: int) -> int:
@@ -188,6 +190,7 @@ class EventDeliverer:
         self.failed = 0
         self.dropped = 0
         self.retried = 0
+        self.failing = False   # the last event could not be handed over
         self._thread: threading.Thread | None = None
         if start:
             self._thread = threading.Thread(target=self._run, name="armor-vision-delivery", daemon=True)
@@ -238,6 +241,10 @@ class EventDeliverer:
                 self.sent += 1
             else:
                 self.failed += 1
+            first_of_a_series = not ok and not self.failing
+            self.failing = not ok
+        if first_of_a_series:   # one line for each series of failures, never one for each event
+            LOG.warning("an event did not reach the server (status %s); further failures are only counted", status or "no answer")
         return ok
 
     def drain(self) -> None:
@@ -257,13 +264,14 @@ class EventDeliverer:
                 return
             self.deliver_one(event)
 
-    def close(self) -> None:
-        """Tells the thread to stop; when the queue is full the oldest waiting event goes (counted in `dropped`) so that the stop always gets in."""
+    def close(self, wait: float = 10.0) -> None:
+        """Sends what is waiting and stops, for at most `wait` seconds. Tells the thread to stop; when the queue is full the oldest waiting event goes (counted in `dropped`) so that the stop always gets in."""
         if self._thread is None:
             return
         while True:
             try:
                 self._queue.put_nowait(None)
+                getattr(self._thread, "join", lambda _wait: None)(wait)
                 return
             except queue.Full:
                 try:
@@ -276,6 +284,6 @@ class EventDeliverer:
     def counters(self) -> dict[str, int]:
         with self._lock:
             counts = {"sent": self.sent, "failed": self.failed, "dropped": self.dropped}
-            if self.settings.retries:
+            if self.retried:
                 counts["retried"] = self.retried
             return counts

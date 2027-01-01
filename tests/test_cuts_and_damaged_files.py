@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import http.client
 import sys
+import atexit
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +19,13 @@ import threading
 from armor_vision import video_source as vs  # noqa: E402
 from armor_vision.recording import ClipPlanner, RecordingSettings  # noqa: E402
 from armor_vision.sources import FileSource, SourceError  # noqa: E402
+
+
+def _scratch() -> str:
+    """A folder of its own that is removed when the tests of the program end."""
+    folder = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, folder, True)
+    return folder
 
 BROKEN = (http.client.IncompleteRead(b"{", 100), http.client.BadStatusLine("x"))
 
@@ -67,7 +76,7 @@ def record(timestamp=1.0, confidence=0.9, x=0.1):
 
 
 def program(body: str) -> list[str]:
-    script = Path(tempfile.mkdtemp()) / "fake_ffmpeg.py"
+    script = Path(_scratch()) / "fake_ffmpeg.py"
     script.write_text("import sys\n" + body, encoding="utf-8")
     return [sys.executable, "-I", str(script)]
 
@@ -79,7 +88,7 @@ class HostileNumbersTests(unittest.TestCase):
                 FileSource._observation(bad, 1)
 
     def test_a_deeply_nested_line_is_a_source_error(self):
-        path = Path(tempfile.mkdtemp()) / "d.jsonl"
+        path = Path(_scratch()) / "d.jsonl"
         path.write_text("[" * 100_000 + "\n", encoding="utf-8")
         with self.assertRaises(SourceError):
             list(FileSource(path).observations())

@@ -2,6 +2,8 @@
 # GPL-3.0-or-later - see LICENSE
 """The video source: what it accepts, the command it builds and the frames it cuts, with a stand-in program for ffmpeg (the run against a real stream is the video bench of the CI)."""
 import sys
+import atexit
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,8 +14,15 @@ sys.path.insert(0, str(ROOT / "src"))
 from armor_vision import video_source as vs
 
 
+def _scratch() -> str:
+    """A folder of its own that is removed when the tests of the program end."""
+    folder = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, folder, True)
+    return folder
+
+
 def program(body: str) -> list[str]:
-    folder = Path(tempfile.mkdtemp())
+    folder = Path(_scratch())
     script = folder / "fake_ffmpeg.py"
     script.write_text("import sys\n" + body, encoding="utf-8")
     return [sys.executable, "-I", str(script)]

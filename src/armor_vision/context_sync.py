@@ -144,11 +144,15 @@ def sync_once(settings: SyncSettings) -> dict[str, Any]:
 def run_forever(settings: SyncSettings, interval_s: float, stop: threading.Event, say: Callable[[str], None] = print) -> int:
     """Repeats the round every `interval_s` seconds until `stop` is set. It says the first round that works and the first one after a failure, and the first failure of a series; the rest is silent."""
     state = ""
+    ignored: object = None
     while not stop.is_set():
         try:
             answer = sync_once(settings)
-            if state != "ok":
-                say(f"context handed to the service: {answer.get('cameras', 0)} camera(s), {answer.get('ignored', 0)} left out")
+            changed = answer.get("ignored", 0) != ignored
+            ignored = answer.get("ignored", 0)
+            if state != "ok" or changed:
+                why = "".join(f"; {text}" for text in answer.get("problems", []) if isinstance(text, str))
+                say(f"context handed to the service: {answer.get('cameras', 0)} camera(s), {answer.get('ignored', 0)} left out{why}")
             state = "ok"
         except SyncError as exc:
             if state != "failing":

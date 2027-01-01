@@ -3,6 +3,8 @@
 """The TensorRT detector with a simulated engine, the two streams of a camera and the clips with their retention."""
 import subprocess
 import sys
+import atexit
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +18,13 @@ from armor_vision.detector import DetectorUnavailable, load_detector
 from armor_vision.motion import Frame
 from armor_vision.tensorrt_detector import SimulatedEngine, TensorrtDetector, TensorrtEngine, parse_tensorrt_settings
 from armor_vision.video_source import VideoSourceError
+
+
+def _scratch() -> str:
+    """A folder of its own that is removed when the tests of the program end."""
+    folder = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, folder, True)
+    return folder
 
 RAW = {"engine": "model.engine", "labels": ["person", "car"], "input_size": 64}
 FRAME = Frame(4, 3, bytes(12))
@@ -73,7 +82,7 @@ class TensorrtDetectorTests(unittest.TestCase):
 
 class StreamPairTests(unittest.TestCase):
     def setUp(self):
-        folder = Path(tempfile.mkdtemp())
+        folder = Path(_scratch())
         self.sub, self.main = folder / "sub.mp4", folder / "main.mp4"
         self.sub.write_bytes(b"x")
         self.main.write_bytes(b"y")
@@ -140,7 +149,7 @@ class StreamPairTests(unittest.TestCase):
         self.assertEqual([f.pixels for f in frames], [bytes([1]) * 4, bytes([2]) * 4])
 
     def test_the_recorder_starts_runs_and_stops_a_child(self):
-        folder = Path(tempfile.mkdtemp()) / "cam1"
+        folder = Path(_scratch()) / "cam1"
         pair, _ = streams.parse_stream_pair(self.raw)
         recorder = streams.SegmentRecorder(pair, str(folder), command=[sys.executable, "-I", "-c", "import time; time.sleep(30)"])
         self.assertFalse(recorder.running)
@@ -172,7 +181,7 @@ class StreamPairTests(unittest.TestCase):
                     raise subprocess.TimeoutExpired("record", timeout)
 
         pair, _ = streams.parse_stream_pair(self.raw)
-        recorder = streams.SegmentRecorder(pair, tempfile.mkdtemp(), command=["x"])
+        recorder = streams.SegmentRecorder(pair, _scratch(), command=["x"])
         child = Stubborn()
         recorder._process = child
         self.assertEqual(recorder.stop(timeout=0.01), -9)
@@ -183,7 +192,7 @@ class StreamPairTests(unittest.TestCase):
     def test_a_program_that_cannot_start_is_a_source_error(self):
         pair, _ = streams.parse_stream_pair(self.raw)
         with self.assertRaises(VideoSourceError):
-            streams.SegmentRecorder(pair, tempfile.mkdtemp(), command=[str(Path(tempfile.gettempdir()) / "no-such-program-xyz")]).start()
+            streams.SegmentRecorder(pair, _scratch(), command=[str(Path(tempfile.gettempdir()) / "no-such-program-xyz")]).start()
 
 
 def seg(start, seconds=10.0, name=None):

@@ -230,9 +230,6 @@ class VisitsPerCameraTests(unittest.TestCase):
         self.assertEqual(sorted(evaluator._visits), ["a", "b"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class EventVersionTests(unittest.TestCase):
     def setUp(self):
@@ -258,3 +255,7 @@ class EventVersionTests(unittest.TestCase):
         for bad in (-1, True, 1.5):
             with self.assertRaises(ValueError):
                 make_event("c", self.zone, self.track, 1.0, radar_tracks=bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
