@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import signal
 import sys
 import threading
 from pathlib import Path
@@ -171,6 +172,10 @@ def _read_service_settings(path: str | None):
     return parse_service_settings(raw)
 
 
+def _stop_on_signal(signum, frame) -> None:
+    raise KeyboardInterrupt   # stopped by the system: the same orderly end as Ctrl+C
+
+
 def _run_serve(args, config) -> int:
     """The live service: the activity engine in memory, fed by POST /ingest, answering GET /heatmap. Runs until it is stopped."""
     activity, problems = _read_activity(args.activity_config)
@@ -193,6 +198,9 @@ def _run_serve(args, config) -> int:
     except (OSError, SourceError, KeyError, ValueError, ServiceConfigError, DeliveryConfigError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    if service.ignored_settings:
+        print(f"warning: the live service does not apply {', '.join(service.ignored_settings)} of the configuration", file=sys.stderr)
+    signal.signal(signal.SIGTERM, _stop_on_signal)
     print(f"armor-vision service on http://{settings.host}:{server.server_address[1]} ({len(service.health()['cameras'])} camera(s))", flush=True)  # type: ignore[arg-type]
     try:
         server.serve_forever()
@@ -200,6 +208,8 @@ def _run_serve(args, config) -> int:
         pass
     finally:
         server.server_close()
+        if deliverer is not None:
+            deliverer.close()   # what is still waiting is sent before the program ends
     return 0
 
 

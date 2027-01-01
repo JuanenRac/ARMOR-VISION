@@ -110,7 +110,7 @@ class DelivererTest(unittest.TestCase):
 
         def boom(*_):
             raise RuntimeError("down")
-        broken = EventDeliverer(settings(), TOKEN, boom, start=False)
+        broken = EventDeliverer(settings(retries=0), TOKEN, boom, start=False)
         broken.offer([{"type": "loiter"}])
         broken.drain()
         self.assertEqual(broken.counters(), {"sent": 0, "failed": 1, "dropped": 0})
@@ -163,9 +163,6 @@ def _inside(zone):
     return (cx - 0.02, cy - 0.04, cx + 0.02, cy)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class Retrying(unittest.TestCase):
     def deliverer(self, statuses, **changes):
@@ -178,11 +175,12 @@ class Retrying(unittest.TestCase):
 
         return EventDeliverer(settings(**changes), TOKEN, post=post, start=False, sleep=waits.append), calls, waits
 
-    def test_nothing_changes_by_default(self):
+    def test_by_default_a_server_error_is_tried_twice_more(self):
         deliverer, calls, waits = self.deliverer([503])
         self.assertFalse(deliverer.deliver_one({"type": "zone_enter"}))
-        self.assertEqual((len(calls), waits), (1, []))
-        self.assertEqual(deliverer.counters(), {"sent": 0, "failed": 1, "dropped": 0})
+        self.assertEqual((len(calls), waits), (3, [1, 2]))
+        self.assertEqual(deliverer.counters(), {"sent": 0, "failed": 1, "dropped": 0, "retried": 2})
+        self.assertTrue(deliverer.failing)
 
     def test_a_server_that_fails_is_asked_again_a_little_later_each_time(self):
         deliverer, calls, waits = self.deliverer([0, 503, 202], retries=3, retry_backoff_s=2)
@@ -240,3 +238,7 @@ class StableId(unittest.TestCase):
         raw = copy.deepcopy(DELIVERY_EXAMPLE)
         raw["event_id"] = "yes"
         self.assertIsNone(parse_delivery_settings(raw)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

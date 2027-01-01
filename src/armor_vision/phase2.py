@@ -257,6 +257,7 @@ class AuditLog:
             with self._path.open("a", encoding="utf-8") as handle:
                 handle.write(("\n" if self._unterminated else "") + line + "\n")
             self._unterminated = False
+            self._write_head(entry["seq"], entry["hash"])
         return entry
 
     def _last_hash(self) -> str:
@@ -282,8 +283,19 @@ class AuditLog:
                 found.append(entry)
         return found
 
+    def _head_path(self) -> Path | None:
+        return None if self._path is None else self._path.with_name(self._path.name + ".head")
+
+    def _write_head(self, seq: int, value: str) -> None:
+        head = self._head_path()
+        if head is not None:
+            temporary = head.with_name(head.name + ".tmp")
+            temporary.write_text(f"{seq} {value}\n", encoding="utf-8")
+            os.replace(temporary, head)
+
     def verify(self) -> int | None:
-        """None when the chain is whole, otherwise the number of the first line that does not follow."""
+        """None when the chain is whole, otherwise the number of the first line that does not follow. Lines taken off the end are found by the number and digest of the newest
+        line, which are kept beside the file (`<file>.head`): the first missing line is named."""
         previous = "0" * 64
         for number, line in enumerate(self.lines, 1):
             try:
@@ -294,6 +306,14 @@ class AuditLog:
             if entry.get("previous") != previous or entry.get("seq") != number or hashlib.sha256(json.dumps(entry, sort_keys=True).encode()).hexdigest() != claimed:
                 return number
             previous = claimed
+        head = self._head_path()
+        if head is not None and head.exists():
+            try:
+                seq = int(head.read_text(encoding="utf-8").split()[0])
+            except (OSError, ValueError, IndexError):
+                return len(self.lines) + 1
+            if seq > len(self.lines):
+                return len(self.lines) + 1
         return None
 
 
@@ -455,6 +475,7 @@ class Phase2:
             raise VaultError("a vault needs a key")
         if self._vault is not None and self._vault.exists():
             self._load()
+            self.purge()   # what is past its time leaves the file at start, not only when somebody reads
 
     # --- guards
     def _require(self, feature: str) -> None:
@@ -621,7 +642,7 @@ class Phase2:
             return None
         text, confidence = found
         text = text.upper().strip()
-        if not PLATE.match(text) or not min_confidence <= confidence <= 1.0:
+        if not PLATE.match(normalise_plate(text)) or not min_confidence <= confidence <= 1.0:
             self.audit.record(actor, "read-plate", "plates", "", "rejected")
             return None
         self._sightings.append((normalise_plate(text), camera, self._clock()))

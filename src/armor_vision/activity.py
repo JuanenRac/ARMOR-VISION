@@ -24,6 +24,7 @@ from .sources import DetectionSource
 from .tracker import Detection, Track, Tracker
 
 ACTIVITY_SCHEMA = "armor.vision.activity/v1"
+MAX_TIMESTAMP = 1e11   # seconds: some three thousand years after 1970; beyond it the milliseconds of an event no longer make sense
 
 
 class ActivityDisabled(RuntimeError):
@@ -134,8 +135,8 @@ class ActivityEngine:
         camera = self._vision.cameras.get(camera_id)
         if camera is None:
             raise UnknownCameraError(f"camera {camera_id!r} is not in the configuration")
-        if isinstance(timestamp, bool) or not isinstance(timestamp, (int, float)) or not math.isfinite(timestamp):
-            raise ValueError("timestamp must be a finite number")
+        if isinstance(timestamp, bool) or not isinstance(timestamp, (int, float)) or not math.isfinite(timestamp) or abs(timestamp) > MAX_TIMESTAMP:
+            raise ValueError("timestamp must be a finite number of seconds")
         heat = self._maps[camera_id]
         use_foot = self._activity.heatmap.position == "foot"
         heat_labels = self._activity.heatmap.labels

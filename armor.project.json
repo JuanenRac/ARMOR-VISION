@@ -10,7 +10,7 @@
     "Motion gating",
     "Object tracking",
     "Alert and detection events",
-    "Library without a service"
+    "Library and a live service"
   ],
   "deployment_target": "NVIDIA Jetson Orin NX (planned); developer workstation today",
   "maturity": "functional",
@@ -19,5 +19,5 @@
   "parent": "ARMOR-SERVER",
   "native_version": "0.2.3",
   "build": "python -m unittest discover -s tests",
-  "notes": "The tested core of the camera analysis service: zones and masks drawn on normalised coordinates, a motion check that decides whether the detector runs at all, a tracker that notices what stands still, and rules for dwell time, labels and arming profiles that produce alert or detection events. No real detector model exists yet (the Jetson Orin NX version is not written) and nothing has run on a camera or on the Jetson; the simulation uses scripted detections."
+  "notes": "The tested core of the camera analysis service: zones and masks drawn on normalised coordinates, a motion check that decides whether the detector runs at all, a tracker that notices what stands still, and rules for dwell time, labels and arming profiles that produce alert or detection events. A live HTTP service, an RTSP frame source and ONNX and TensorRT detector adapters exist; no program joins them to a camera yet, no model is shipped and nothing has run on a camera or on the Jetson."
 }

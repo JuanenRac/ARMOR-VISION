@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `/health` says `degraded` with its reasons, the age of the last observation of each camera, the age and mode of the context of the server and the settings the live service does not apply.
+- Settings `camera_silent_s` (3600) and `context_max_age_s` (900); 0 turns either off.
+- `SegmentRecorder.supervise()` starts a recording that stopped again and keeps what ffmpeg said.
+
+### Changed
+
+- The delivery of events tries twice more by default when the server cannot be reached or fails (`retries` 2), logs the first failure of a series and sends what is waiting before stopping.
+
+### Fixed
+
+- A context of the server that nothing refreshed no longer keeps the house disarmed for the service: its mode is forgotten and every zone is watched.
+- A web page open on the same machine can no longer post to the service (`Origin` and `Host` are checked).
+- A camera address with a sign-in in its path or query is refused, and an error never repeats an address.
+- Recorded segments are named in UTC, as they are read back; the folder is private.
+- The masks of the hour also drop detections; zones left out of a context are named.
+- A time nobody can mean is a 400; French, Italian and German plates with two separators are read; a file name with spaces is accepted.
+- Lines taken off the end of the audit file are found; the second phase purges at start; footage of a clip still open is not listed for erasing.
+
 ## [0.2.3] - Cut streams reported, line crossings and vault erasing
 
 ### Fixed

@@ -78,6 +78,11 @@ class Clip:
     triggers: int
     segments: tuple[Segment, ...]
 
+    @property
+    def empty(self) -> bool:
+        """No footage at all for the event: the recording was not running."""
+        return not self.segments
+
 
 def select_segments(segments: Iterable[Segment], start: float, end: float) -> tuple[Segment, ...]:
     """The segments that overlap [start, end], in time order."""
@@ -133,6 +138,12 @@ class ClipPlanner:
         return clips
 
     @property
+    def open_from(self) -> float | None:
+        """Where the footage of the oldest clip that is still open begins, or None."""
+        starts = [item.first - self.settings.pre_seconds for item in [*self._open.values(), *(item for _, item in self._full)]]
+        return min(starts) if starts else None
+
+    @property
     def open_cameras(self) -> list[str]:
         return sorted(set(self._open) | {camera_id for camera_id, _ in self._full})
 
@@ -165,8 +176,9 @@ def days_for(retention: dict[str, float], label: str | None) -> float:
     return retention.get(label, retention.get("default", 7.0))
 
 
-def plan_retention(retention: dict[str, float], now: float, clips: Iterable[Clip], segments: Iterable[Segment]) -> list[Erasure]:
-    """What to erase. A segment that belongs to a clip lives as long as the LONGEST retention among the clips that use it; one that belongs to none follows `continuous`."""
+def plan_retention(retention: dict[str, float], now: float, clips: Iterable[Clip], segments: Iterable[Segment], open_from: float | None = None) -> list[Erasure]:
+    """What to erase. A segment that belongs to a clip lives as long as the LONGEST retention among the clips that use it; one that belongs to none follows `continuous`.
+    `open_from` (see `ClipPlanner.open_from`) is where the oldest clip still open begins: nothing that ends after it is erased."""
     keep_days: dict[str, float] = {}
     reasons: dict[str, str] = {}
     for clip in clips:
@@ -179,7 +191,7 @@ def plan_retention(retention: dict[str, float], now: float, clips: Iterable[Clip
         label = reasons.get(segment.path)
         days = keep_days[segment.path] if label is not None else days_for(retention, None)
         age = (now - segment.end) / 86400.0
-        if age > days:
+        if age > days and (open_from is None or segment.end <= open_from):
             plan.append(Erasure(segment.path, label or CONTINUOUS, round(age, 3)))
     return plan
 
